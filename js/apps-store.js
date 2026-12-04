@@ -4,6 +4,9 @@
    full apps. Each installed app gets a desktop icon, a start-menu entry and its own window. */
 
 const APP_CATALOG = [
+  // Built-in games and apps that ship inside NebulaOS (they work offline and run as part of NebulaOS).
+  { cat: 'Games', name: 'ATC Academy', icon: 'img:apps/atc-academy/icons/icon128.png', page: 'apps/atc-academy/app.html', url: 'nebula://atc-academy',
+    desc: 'Be the air traffic controller: speak clearances into your mic, AI pilots read back. Single player and online multiplayer.', builtIn: true },
   { cat: 'Create', name: 'Photopea', icon: '🖌️', url: 'https://www.photopea.com', desc: 'Photoshop-style photo editor. Opens PSD, PNG, JPG and more.' },
   { cat: 'Create', name: 'Excalidraw', icon: '✏️', url: 'https://excalidraw.com', desc: 'Hand-drawn style whiteboard for sketches and diagrams.' },
   { cat: 'Create', name: 'tldraw', icon: '📐', url: 'https://www.tldraw.com', desc: 'Fast, simple drawing canvas.' },
@@ -47,12 +50,13 @@ const AppStore = {
     if (Apps.byId[a.id]) return;
     Apps.register({
       id: a.id, name: a.name, icon: a.icon, keywords: 'installed web app', installed: true,
-      launch: () => Apps.launch('web', { url: a.url, appName: a.name, appIcon: a.icon })
+      launch: () => (a.page ? this.openPackage(a) : Apps.launch('web', { url: a.url, appName: a.name, appIcon: a.icon }))
     });
   },
   async install(app) {
     if (this.isInstalled(app.url)) return;
     const a = { id: this.slug(app.name), name: app.name, icon: app.icon || '🌐', url: app.url };
+    if (app.page) a.page = app.page;
     if (Apps.byId[a.id]) a.id += '-' + Date.now().toString(36);
     this.installed.push(a);
     await Store.set('nebula.apps.installed', this.installed);
@@ -63,7 +67,7 @@ const AppStore = {
   async uninstall(url) {
     const a = this.installed.find((x) => x.url === url);
     if (!a) return;
-    [...WM.wins.values()].filter((w) => w.appId === 'web' && w.appName === a.name).forEach((w) => WM.close(w));
+    [...WM.wins.values()].filter((w) => w.appId === a.id || (w.appId === 'web' && w.appName === a.name)).forEach((w) => WM.close(w));
     this.installed = this.installed.filter((x) => x !== a);
     await Store.set('nebula.apps.installed', this.installed);
     Apps.list = Apps.list.filter((x) => x.id !== a.id);
@@ -72,13 +76,29 @@ const AppStore = {
     OS.toast(`${a.name} removed`, '🗑️');
   },
 
+  // A built-in app: its pages ship inside NebulaOS and run in a window (with microphone and on-device AI allowed).
+  openPackage(a) {
+    const ex = WM.find(a.id);
+    if (ex) { WM.focus(ex); return ex; }
+    const win = WM.open({ appId: a.id, title: a.name, icon: a.icon, width: 1240, height: 780, bodyClass: 'pkg-host' });
+    const frame = el('iframe', { class: 'verity-frame', src: a.page, allow: 'microphone; autoplay; clipboard-write; fullscreen; language-model' });
+    win.body.append(frame);
+    frame.addEventListener('load', () => {
+      let doc; try { doc = frame.contentDocument; } catch { return; }
+      if (!doc) return;
+      doc.addEventListener('keydown', (e) => Shell.hotkey(e));
+      doc.addEventListener('pointerdown', () => { WM.focus(win); Shell.toggleStart(false); document.querySelectorAll('.ctxmenu').forEach((m) => m.remove()); }, true);
+    });
+    return win;
+  },
+
   // Settings › App Store
   section(refresh) {
     const card = (app) => {
       const inst = this.isInstalled(app.url);
       return el('div', { class: 'store-card' },
         el('div', { class: 'store-icon' }, OS.icon(app.icon)),
-        el('div', { class: 'store-info' }, el('div', { class: 'store-name' }, app.name), el('div', { class: 'dim small' }, app.desc || new URL(app.url).hostname)),
+        el('div', { class: 'store-info' }, el('div', { class: 'store-name' }, app.name), el('div', { class: 'dim small' }, app.desc || new URL(app.url).hostname), app.builtIn ? el('span', { class: 'store-badge' }, 'Built in · works offline') : null),
         inst
           ? el('div', { class: 'store-btns' },
             el('button', { class: 'btn', onclick: () => Apps.launch(this.installed.find((x) => x.url === app.url).id) }, 'Open'),

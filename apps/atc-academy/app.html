@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ATC Academy</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="">
+      <div><b>ATC ACADEMY</b><span>Voice Controller Trainer</span></div>
+    </div>
+    <div class="facility">
+      <div class="chip"><label>Airport</label><span id="hdrAirport">KLAX</span></div>
+      <div class="chip"><label>Position</label><span id="hdrPos">—</span></div>
+      <div class="chip"><label>ATIS</label><span id="hdrAtis">—</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><label>Score</label><b id="score">0</b></div>
+      <div class="stat"><label>Streak</label><b id="streak">0</b></div>
+      <div class="stat"><label>Accuracy</label><b id="acc">—</b></div>
+      <button class="ghost bcast-btn" data-drill="bcast" title="Make a major announcement to all aircraft on frequency">📢 All Stations</button>
+      <div class="rank" id="rank">TRAINEE</div>
+      <button class="ghost reset" id="resetBtn" title="Reset score, streak, accuracy and rank">↺</button>
+      <a class="ghost mp-top" href="mp.html" title="Play online with other people">🌐 Multiplayer</a>
+      <button class="ghost" id="pauseBtn" title="Take a break — the AI controller works your traffic">⏸ Pause</button>
+      <button class="ghost" id="settingsBtn" title="Change airport / position">⚙</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="col">
+      <div class="panel">
+        <h2>Flight strip <span id="kindTag" class="tag">—</span></h2>
+        <div id="strip" class="strip empty">Waiting for traffic…</div>
+        <div class="task">
+          <label>Your task</label>
+          <p id="task">Start your shift to receive your first aircraft.</p>
+        </div>
+        <div id="say" class="say" hidden>
+          <label>Say this</label>
+          <p id="sayText"></p>
+          <p id="sayAlt" class="say-alt" hidden></p>
+        </div>
+        <div class="row">
+          <button class="ghost" id="hintBtn" disabled>Show phraseology hint (−30)</button>
+          <button class="ghost trainee-toggle" id="traineeBtn">Trainee mode: ON</button>
+        </div>
+        <div id="model" class="model" hidden></div>
+      </div>
+      <div class="panel drills">
+        <h2>Emergency drills</h2>
+        <div class="drill-grid">
+          <button class="drill red" data-drill="mayday" title="MAYDAY: life-threatening — engine failure, fire, smoke, decompression">MAYDAY</button>
+          <button class="drill amber" data-drill="panpan" title="PAN-PAN: urgent but not life-threatening — unwell passenger, minor bird strike, backup system working">PAN-PAN</button>
+          <button class="drill" data-drill="sec1" title="Level 1: disruptive / verbal">THREAT L1</button>
+          <button class="drill" data-drill="sec2" title="Level 2: physically abusive">THREAT L2</button>
+          <button class="drill" data-drill="sec3" title="Level 3: life-threatening (weapon)">THREAT L3</button>
+          <button class="drill" data-drill="sec4" title="Level 4: flight deck breach, squawk 7500">THREAT L4</button>
+          <button class="drill vipd" data-drill="vip" title="Presidential flight: Air Force One or Air Force Two">★ AIR FORCE ONE</button>
+        </div>
+        <p class="hint-small"><b class="red">MAYDAY</b> = life-threatening. <b class="amb">PAN-PAN</b> = urgent, not life-threatening. Click to trigger one as your very next aircraft.</p>
+      </div>
+    </section>
+
+    <section class="col center">
+      <div class="panel map-panel">
+        <h2>Traffic map <span id="mapApt" class="freq"></span>
+          <span class="legend"><i class="lg g"></i>traffic <i class="lg f"></i>your aircraft <i class="lg r"></i>mayday <i class="lg a"></i>pan-pan <b class="la">ARR rwy</b> <b class="ld">DEP rwy</b></span></h2>
+        <canvas id="map"></canvas>
+      </div>
+      <div class="panel comms">
+        <h2>Frequency <span id="freq" class="freq">---.--</span> <span id="station" class="station"></span></h2>
+        <div id="pauseBanner" class="break-banner" hidden>⏸ <b>On break</b> — 🤖 the AI controller has the frequency. Chat with your pilots in <b>💬 Chat</b> below, or watch how the AI handles each plane. Press <b>Resume</b> to take over again (no points while paused).</div>
+        <div id="log" class="log"></div>
+        <div class="ptt-area">
+          <div id="live" class="live">Hold the button (or the Space bar) and speak like a controller.</div>
+          <button id="ptt" class="ptt" disabled>
+            <span class="dot"></span>
+            <span class="ptt-label">HOLD TO TRANSMIT</span>
+            <small>or hold <kbd>Space</kbd></small>
+          </button>
+          <form id="typed" class="typed">
+            <span class="modes"><button type="button" class="mode on" data-mode="radio" title="Radio: your graded ATC transmissions">📻 Radio</button><button type="button" class="mode" data-mode="chat" title="Chat: casual conversation with the AI pilots">💬 Chat</button></span>
+            <input id="typedInput" autocomplete="off" maxlength="300" placeholder="…or type your transmission and press Enter" disabled>
+            <button type="submit" disabled id="typedBtn">Send</button>
+          </form>
+          <div id="chatBar" class="chat-bar" hidden>
+            <label>Chatting with <select id="chatWith"></select></label>
+            <span id="chatStatus" class="chat-status"></span>
+            <button type="button" class="ghost small" id="aiEnable" hidden>Turn on smart AI pilots</button>
+          </div>
+          <div class="row ctrls">
+            <button class="ghost" id="replayBtn" disabled>↻ Replay pilot</button>
+            <button class="ghost" id="skipBtn" disabled>Skip aircraft ⏭</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col">
+      <div class="panel">
+        <h2>Last transmission</h2>
+        <div id="grade" class="grade"><p class="muted">Your call will be graded here: each required element gets a ✓ or ✗.</p></div>
+      </div>
+      <details class="panel ref" open>
+        <summary>Phraseology cheat sheet</summary>
+        <ul>
+          <li><b>Always start with the callsign.</b> "Southwest 1234, …"</li>
+          <li><b>Numbers digit by digit:</b> "runway two five right", "squawk four five two one", "heading zero seven zero"</li>
+          <li><b>9 is "niner"</b>, frequencies use "point": "one two one point seven five"</li>
+          <li><b>Takeoff:</b> "…runway 25R, cleared for takeoff."</li>
+          <li><b>Landing:</b> "…runway 24R, cleared to land."</li>
+          <li><b>Line up and wait:</b> "…runway 25R, line up and wait."</li>
+          <li><b>Taxi:</b> "…runway 25R, taxi via Bravo, Charlie."</li>
+          <li><b>Hold short / cross:</b> "…hold short of runway 25R." / "…cross runway 25R."</li>
+          <li><b>IFR (CRAFT):</b> Clearance limit, Route, Altitude, Frequency, Transponder.</li>
+          <li><b>Readback check:</b> "…readback correct."</li>
+          <li><b>Hand-off:</b> "…contact Ground 121.75."</li>
+          <li><b>Altitude:</b> "…descend and maintain 7000, altimeter 29.92."</li>
+          <li><b>Traffic:</b> "…traffic two o'clock, five miles, 6000, a Boeing 737."</li>
+          <li><b>Never</b> say "cleared to land" to someone departing — the pilot will catch you.</li>
+        </ul>
+        <h3>Emergencies</h3>
+        <ul>
+          <li><b>MAYDAY</b> = <b>life-threatening</b> emergency (engine failure, fire, smoke, decompression). Top priority. "…roger Mayday, turn heading 090, descend and maintain 5000."</li>
+          <li><b>PAN-PAN</b> = urgent but <b>not life-threatening</b> (unwell passenger, minor bird strike, a failed system with a working backup). "…roger pan-pan, cleared direct Los Angeles, descend and maintain 8000."</li>
+          <li>Then: "…say souls on board and fuel remaining." Before landing: "…emergency equipment will be standing by."</li>
+        </ul>
+        <h3>Security threat levels</h3>
+        <ul>
+          <li><b>Level 1</b> disruptive / verbal → acknowledge, "law enforcement will meet the aircraft."</li>
+          <li><b>Level 2</b> physically abusive → priority: direct, descent, law enforcement.</li>
+          <li><b>Level 3</b> life-threatening → treated as a Mayday: vectors, descent, police + equipment.</li>
+          <li><b>Level 4</b> flight deck breach → crew squawks <b>7500</b>. Say "…verify squawking 7500." Never say "hijack." Then accommodate their requests.</li>
+        </ul>
+      </details>
+    </section>
+  </main>
+
+  <div id="start" class="overlay">
+    <div class="card">
+      <img src="icons/icon128.png" alt="" class="logo">
+      <h1>Take the scope.</h1>
+      <p class="lede">You're the controller. Pilots will call you on frequency. Hold the transmit button, speak your clearance, and they'll read it back — or ask you to <i>say again</i>.</p>
+      <div class="form">
+        <label>Airport
+          <select id="selAirport">
+            <option value="KLAX">KLAX — Los Angeles</option>
+            <option value="KSFO">KSFO — San Francisco</option>
+            <option value="KJFK">KJFK — New York JFK</option>
+          </select>
+        </label>
+        <label>Position
+          <select id="selPos">
+            <option value="ALL">All positions (mixed)</option>
+            <option value="DEL">Clearance Delivery</option>
+            <option value="GND">Ground</option>
+            <option value="TWR">Tower</option>
+            <option value="APP">Approach</option>
+            <option value="EMG">Emergencies &amp; security only</option>
+          </select>
+        </label>
+        <label>Pilot voice <small class="muted">(★ = most natural on this computer)</small>
+          <span class="voice-row"><select id="selVoice"><option value="auto">Auto — best voices, a different pilot each time</option></select>
+          <button type="button" class="ghost" id="testVoice">▶ Test</button></span>
+        </label>
+        <label class="check"><input type="checkbox" id="optTrainee" checked> Trainee mode — show exactly what to say for each plane</label>
+        <label class="check"><input type="checkbox" id="optStatic" checked> Radio static &amp; squelch sounds</label>
+      </div>
+      <button id="startBtn" class="primary">Start shift</button>
+      <a href="mp.html" class="mp-link">🌐 Multiplayer — play online as ATC or pilot</a>
+      <p id="micNote" class="note">Chrome will ask for microphone access. Voice recognition uses Chrome's built-in speech service (needs internet). You can always type instead.</p>
+    </div>
+  </div>
+
+  <script src="engine.js"></script>
+  <script src="map.js"></script>
+  <script src="pilot-chat.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -431,3 +431,5 @@ img.ico.mon-ico { width: 16px; height: 16px; }
 .store-add { display: flex; gap: 8px; }
 .store-add .input:first-child { width: 150px; }
 .store-add .input:nth-child(2) { flex: 1; }
+.win-body.pkg-host { background: #0b1220; }
+.store-badge { display: inline-block; margin-top: 4px; font-size: 11px; padding: 1px 8px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 25%, transparent); color: var(--text); }

@@ -37,6 +37,8 @@ in chrome://extensions: both want to be your new tab page.
 Settings > App Store installs web apps (Photopea, Excalidraw, Desmos, Lichess,
 GeoFS and more), or any website you like, with a desktop icon and its own window.
 It also lists Chrome extensions that work alongside NebulaOS.
+Built-in game: ATC Academy (air traffic control voice trainer) ships inside
+NebulaOS in apps/atc-academy and works offline; install it from the App Store.
 
 ## Apps
 Verity, Files, Notepad, Terminal, Image Viewer, Settings, Web, Tabs, Bookmarks,

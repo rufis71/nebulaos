@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ATC Academy — Multiplayer</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="mp.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="">
+      <div><b>ATC ACADEMY</b><span>Multiplayer · online</span></div>
+    </div>
+    <div class="facility">
+      <div class="chip"><label>Room</label><span id="hdrRoom">—</span></div>
+      <div class="chip"><label>Airport</label><span id="hdrAirport">—</span></div>
+      <div class="chip"><label>You</label><span id="hdrRole">—</span></div>
+      <div class="chip"><label>Connection</label><span id="hdrConn" style="color: var(--muted)">offline</span></div>
+    </div>
+    <div class="stats">
+      <a class="ghost linkbtn" href="app.html">Single player</a>
+      <button class="ghost bcast-btn" id="bcastBtn" hidden title="Your next transmission goes out as an announcement to every aircraft">📢 All Stations</button>
+      <button class="ghost" id="breakBtn" hidden title="An AI controller works your traffic while you chat">☕ Take a break</button>
+      <button class="ghost" id="leaveBtn" hidden>Leave room</button>
+    </div>
+  </header>
+
+  <main class="grid mp-grid">
+    <!-- left: ATC strip board OR pilot cockpit -->
+    <section class="col">
+      <div class="panel board" id="atcBoard" hidden>
+        <h2>Flight strips <span class="tag" id="stripCount">0 aircraft</span></h2>
+        <div id="strips" class="strips"><p class="muted">Waiting for pilots to join. Share your room code!</p></div>
+        <p class="hint-small">Strips update live. Clearances you say on frequency are detected automatically — the buttons are a backup.</p>
+      </div>
+
+      <div class="panel cockpit" id="pilotPanel" hidden>
+        <h2>My flight <span class="tag" id="myIntent">—</span></h2>
+        <div id="myStrip" class="strip"></div>
+        <div id="bcastBanner" class="clr-banner bc" hidden></div>
+        <div id="clrBanner" class="clr-banner" hidden></div>
+        <div class="actions" id="actions"></div>
+        <div class="xpdr">
+          <label>Transponder</label>
+          <input id="sqInput" maxlength="4" inputmode="numeric" autocomplete="off">
+          <button class="ghost" id="sqSet">Set</button>
+        </div>
+        <h3 class="sub">Emergencies</h3>
+        <div class="drill-grid">
+          <button class="drill red" data-emg="MAYDAY" title="Life-threatening: engine failure or fire, smoke, decompression">MAYDAY</button>
+          <button class="drill amber" data-emg="PAN-PAN" title="Urgent but not life-threatening: unwell passenger, minor bird strike, a system failure with a working backup">PAN-PAN</button>
+          <button class="drill" data-emg="7500">SQUAWK 7500</button>
+          <button class="drill" data-emg="">CANCEL</button>
+        </div>
+        <div class="emg-help">
+          <p><b class="red">MAYDAY</b> — <b>life-threatening</b>. Engine failure or fire, smoke, decompression, serious injury. Squawks 7700, top priority.</p>
+          <p><b class="amb">PAN-PAN</b> — <b>urgent, not life-threatening</b>. Unwell passenger (stable), minor bird strike, a failed system with a working backup.</p>
+        </div>
+        <div class="newflight">
+          <select id="nextIntent"><option value="DEP">Next flight: departure</option><option value="ARR">Next flight: arrival</option></select>
+          <button class="ghost" id="newFlightBtn">New flight</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="col center">
+      <div class="panel map-panel">
+        <h2>Traffic map <span id="mapApt" class="freq"></span>
+          <span class="legend"><i class="lg g"></i>players <i class="lg b"></i>you <i class="lg r"></i>mayday <i class="lg a"></i>pan-pan <b class="la">ARR rwy</b> <b class="ld">DEP rwy</b></span></h2>
+        <canvas id="map"></canvas>
+      </div>
+      <div class="panel comms">
+        <h2>Frequency <span id="freq" class="freq">---.--</span> <span id="station" class="station"></span> <span id="onAir" class="onair" hidden></span></h2>
+        <div id="breakBanner" class="break-banner" hidden></div>
+        <div id="log" class="log"></div>
+        <div class="ptt-area">
+          <div id="live" class="live">Join a room to get on frequency.</div>
+          <button id="ptt" class="ptt" disabled>
+            <span class="dot"></span><span class="ptt-label">HOLD TO TRANSMIT</span><small>or hold <kbd>Space</kbd> · everyone in the room hears you</small>
+          </button>
+          <form id="typed" class="typed">
+            <span class="modes"><button type="button" class="mode on" data-mode="radio" title="Radio transmission — read aloud to everyone">📻 Radio</button><button type="button" class="mode" data-mode="chat" title="Casual chat — off-frequency, just text">💬 Chat</button></span>
+            <input id="typedInput" autocomplete="off" maxlength="200" placeholder="…or type a transmission (read aloud to others)" disabled>
+            <button type="submit" id="typedBtn" disabled>Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="col">
+      <div class="panel">
+        <h2>On frequency <span class="tag" id="rosterCount">0</span></h2>
+        <ul id="roster" class="roster"></ul>
+        <label class="check small"><input type="checkbox" id="optRead" checked> Read typed messages aloud</label>
+        <label class="check small"><input type="checkbox" id="optStatic" checked> Radio static</label>
+      </div>
+      <details class="panel ref" open>
+        <summary>How to play</summary>
+        <div id="howAtc" hidden>
+          <ul>
+            <li>Pilots call you. Answer with their <b>callsign</b> first: "Southwest 1234, runway 25R, cleared for takeoff."</li>
+            <li>Your clearance unlocks the matching button in the pilot's cockpit. Detected clearances show in the log with a ✓.</li>
+            <li>If speech recognition mishears, click the button on their strip instead.</li>
+            <li><b>MAYDAY</b> (red) = life-threatening — drop everything, they get top priority. <b>PAN-PAN</b> (amber) = urgent but not life-threatening — give priority handling.</li>
+            <li>Need a break? ☕ <b>Take a break</b> — an AI controller clears your traffic while you chat with your pilots in 💬 Chat.</li>
+            <li>Keys phrases: <i>taxi via…</i>, <i>line up and wait</i>, <i>cleared for takeoff</i>, <i>cleared ILS runway…</i>, <i>cleared to land</i>, <i>go around</i>.</li>
+          </ul>
+        </div>
+        <div id="howPilot" hidden>
+          <ul>
+            <li><b>Departure:</b> "LA Ground, Southwest 1234, at the gate, ready to taxi." Wait for taxi clearance, press <b>Taxi</b>.</li>
+            <li>At the runway: "LA Tower, Southwest 1234, holding short 25R, ready for departure." Press <b>Take off</b> once cleared.</li>
+            <li><b>Arrival:</b> "LA Tower, Southwest 1234, ten miles out, inbound for landing." Press <b>Join final</b>, then <b>Land</b> once cleared to land.</li>
+            <li><b>Read back</b> every clearance: "Runway 25R, cleared for takeoff, Southwest 1234."</li>
+            <li>Buttons stay locked until ATC clears you. Told to go around? Press <b>Go around</b>.</li>
+            <li>💬 <b>Chat</b> is off-frequency small talk with everyone in the room. When the controller is on break, an 🤖 AI controller clears you instead.</li>
+            <li><b>MAYDAY</b> = life-threatening (engine fire, smoke…): press it, then say "Mayday, mayday, mayday, Southwest 1234, engine fire, request immediate return."</li>
+            <li><b>PAN-PAN</b> = urgent, not life-threatening (sick passenger, minor fault): "Pan-pan, pan-pan, pan-pan, Southwest 1234, passenger unwell, request priority."</li>
+          </ul>
+        </div>
+        <p class="hint-small" id="howNone">Choose a role to see tips.</p>
+      </details>
+    </section>
+  </main>
+
+  <!-- lobby -->
+  <div id="lobby" class="overlay">
+    <div class="card wide">
+      <h1>Multiplayer</h1>
+      <p class="lede">Real people, real radio. One controller runs the room; pilots join with the room code and fly.</p>
+      <div class="form">
+        <label>Your name <input id="nameInput" maxlength="20" placeholder="e.g. Alex"></label>
+      </div>
+      <div class="roles">
+        <button class="role" data-role="ATC"><b>🗼 Air Traffic Control</b><span>Create a room, run the frequency, clear the traffic.</span></button>
+        <button class="role" data-role="PILOT"><b>✈️ Pilot</b><span>Join a room with a code, fly a departure or arrival.</span></button>
+      </div>
+
+      <div id="atcForm" class="form" hidden>
+        <label>Airport
+          <select id="mpAirport">
+            <option value="KLAX">KLAX — Los Angeles</option>
+            <option value="KSFO">KSFO — San Francisco</option>
+            <option value="KJFK">KJFK — New York JFK</option>
+          </select>
+        </label>
+        <label>Your position
+          <select id="mpPos"><option value="twr">Tower</option><option value="gnd">Ground</option><option value="app">Approach</option></select>
+        </label>
+        <button class="primary" id="createBtn">Create room</button>
+      </div>
+
+      <div id="pilotForm" class="form" hidden>
+        <label>Room code <input id="codeInput" maxlength="6" placeholder="e.g. K7Q2M" class="code"></label>
+        <label>Callsign
+          <span class="voice-row"><select id="csAirline"></select><input id="csNumber" maxlength="6" placeholder="1234"></span>
+        </label>
+        <label>Aircraft
+          <select id="acType">
+            <optgroup label="Airliners"><option>A220</option><option>A320</option><option>A321</option><option>A330</option><option>A350</option><option>A380</option><option>B737</option><option>B738</option><option>B739</option><option>B38M</option><option>B752</option><option>B763</option><option>B772</option><option>B77W</option><option>B788</option><option>B789</option><option>B748</option><option>E175</option><option>CRJ9</option><option>MD11</option></optgroup>
+            <optgroup label="Presidential"><option value="B742">VC-25A (747)</option><option value="C32">C-32A (757)</option></optgroup>
+            <optgroup label="Light aircraft"><option>C172</option><option>PA28</option><option>SR22</option></optgroup>
+          </select>
+        </label>
+        <label>Flight
+          <select id="intent"><option value="DEP">Departure — start at the gate</option><option value="ARR">Arrival — start inbound</option></select>
+        </label>
+        <button class="primary" id="joinBtn">Join room</button>
+      </div>
+
+      <p id="lobbyMsg" class="note"></p>
+      <details class="adv">
+        <summary>Advanced: connection server</summary>
+        <p class="hint-small">Leave blank to use the free public PeerJS server. Everyone in a room must use the same setting. For your own server: <code>host:port</code>.</p>
+        <input id="serverInput" placeholder="default (PeerJS public server)">
+      </details>
+    </div>
+  </div>
+
+  <div id="roomCode" class="codebox" hidden>
+    <span>Room code</span><b id="codeText"></b><button class="ghost" id="copyCode">Copy</button>
+  </div>
+
+  <script src="lib/peerjs.min.js"></script>
+  <script src="engine.js"></script>
+  <script src="map.js"></script>
+  <script src="mp.js"></script>
+</body>
+</html>
