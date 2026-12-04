@@ -8,6 +8,22 @@
   OS.account = await Store.get('nebula.account', null);
   await FS.init();
 
+  // One-time cleanup: before 1.8.1, pasting Mac code (like the Verity Mac-app command) into Terminal squashed it into
+  // one line and made empty folders named after its pieces. Remove those — only if they're empty and in the home folder.
+  if (!OS.settings.cleanedPasteJunk) {
+    const junk = new Set(['-d', '-p', '&&', '|', '||', ';', 'base64', 'bash', 'build.sh', 'cd', 'openssl', 'tar', 'xz', 'xzf', 'VERITY_EOF', '<<VERITY_EOF', 'VerityMenu']);
+    let removed = 0;
+    try {
+      for (const it of FS.list(HOME)) {
+        const looksJunk = junk.has(it.name) || /^<</.test(it.name) || (/^H4sI[A-Za-z0-9+/=]+$/.test(it.name) && it.name.length > 20);
+        if (looksJunk && it.type === 'dir' && FS.list(it.path).length === 0) { FS.rm(it.path); removed++; }
+      }
+    } catch (e) { console.warn('cleanup', e); }
+    OS.settings.cleanedPasteJunk = true;
+    await OS.saveSettings();
+    if (removed) setTimeout(() => OS.toast(`Cleaned up ${removed} empty folders left by pasted code`, '🧹', 6000), 1500);
+  }
+
   await AppStore.load();
   WM.init(document.getElementById('windows'), document.getElementById('tasks'));
   Shell.init();

@@ -324,27 +324,74 @@ Apps.register({
     cmds.dir = { d: 'Same as ls', f: (a, io) => cmds.ls.f(a, io) };
     cmds.cls = { d: 'Same as clear', f: () => out.replaceChildren() };
 
+    // Commands that belong to a real Mac terminal, not to NebulaOS.
+    const MAC_CMDS = new Set(['sudo', 'brew', 'npm', 'npx', 'node', 'python', 'python3', 'pip', 'pip3', 'curl', 'wget', 'git', 'bash', 'sh', 'zsh',
+      'chmod', 'chown', 'tar', 'openssl', 'unzip', 'zip', 'ssh', 'scp', 'xcode-select', 'defaults', 'killall', 'ps', 'kill', 'java', 'ruby', 'gem',
+      'swift', 'swiftc', 'make', 'cargo', 'go', 'osascript', 'softwareupdate', 'launchctl', 'diskutil', 'ping', 'ifconfig', 'export', 'source',
+      'alias', 'which', 'man', 'nano', 'vim', 'vi', 'code', 'ln', 'xattr', 'codesign', 'hdiutil', 'pkgutil', 'installer', 'mdfind', 'say']);
+    const MAC_HINT = 'NebulaOS’s Terminal can only run NebulaOS commands (type "help" to see them). This looks like code for your Mac — paste it into the Terminal app on your Mac instead: Applications › Utilities › Terminal.';
+
+    // Split one line into commands joined by && or ; (outside quotes) and spot shell features NebulaOS doesn't have.
+    const splitLine = (line) => {
+      const parts = []; let cur = '', q = null;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i], n = line[i + 1];
+        if (q) { cur += c; if (c === q) q = null; continue; }
+        if (c === '"' || c === "'") { q = c; cur += c; continue; }
+        if (c === '\\' && n !== undefined) { cur += c + n; i++; continue; }
+        if (c === '`' || (c === '$' && n === '(') || (c === '<' && n === '<') || c === '<') return { unsupported: true };
+        if (c === '|' && n !== '|') return { unsupported: true };
+        if ((c === '&' && n === '&') || (c === '|' && n === '|')) { parts.push(cur); cur = ''; i++; continue; }
+        if (c === ';') { parts.push(cur); cur = ''; continue; }
+        if (c === '&') return { unsupported: true }; // running in the background
+        cur += c;
+      }
+      parts.push(cur);
+      return { parts: parts.map((x) => x.trim()).filter(Boolean) };
+    };
+
+    const runOne = async (s) => {
+      const toks = tokenize(s);
+      let redirect = null;
+      const ri = toks.findIndex((t) => t === '>' || t === '>>');
+      if (ri >= 0) { redirect = { mode: toks[ri], file: toks[ri + 1] }; if (!redirect.file) throw new Error('syntax error: expected a file after ' + toks[ri]); toks.splice(ri); }
+      const [name, ...a] = toks;
+      const cmd = cmds[name];
+      if (!cmd) throw new Error(MAC_CMDS.has(name) ? `${name}: that’s a Mac command. ${MAC_HINT}` : `${name}: command not found. Type "help" to see what this Terminal can do.`);
+      const buf = [];
+      await cmd.f(a, { out: (t) => (redirect ? buf.push(t) : print(t)) });
+      if (redirect) {
+        const p = R(redirect.file);
+        const prev = redirect.mode === '>>' && FS.exists(p) ? FS.read(p) : '';
+        FS.write(p, prev + buf.join('\n') + '\n');
+      }
+    };
+
+    // Runs what was typed or pasted. Pasted code can be several lines; nothing runs if any of it can't run here,
+    // so a half-run paste never leaves stray folders behind.
     const run = async (raw) => {
-      const s = raw.trim();
-      print(promptEl.textContent + raw, 'echo');
-      if (!s) return;
-      hist.push(s); hi = hist.length;
-      try {
-        const toks = tokenize(s);
-        let redirect = null;
-        const ri = toks.findIndex((t) => t === '>' || t === '>>');
-        if (ri >= 0) { redirect = { mode: toks[ri], file: toks[ri + 1] }; if (!redirect.file) throw new Error('syntax error: expected a file after ' + toks[ri]); toks.splice(ri); }
-        const [name, ...a] = toks;
-        const cmd = cmds[name];
-        if (!cmd) throw new Error(`${name}: command not found. Type "help".`);
-        const buf = [];
-        await cmd.f(a, { out: (t) => (redirect ? buf.push(t) : print(t)) });
-        if (redirect) {
-          const p = R(redirect.file);
-          const prev = redirect.mode === '>>' && FS.exists(p) ? FS.read(p) : '';
-          FS.write(p, prev + buf.join('\n') + '\n');
+      const lines = String(raw).split(/\r?\n/);
+      const shown = lines.length > 6 ? [...lines.slice(0, 5), `… (${lines.length - 5} more lines)`] : lines;
+      shown.forEach((l, i) => print((i === 0 ? promptEl.textContent : '> ') + (l.length > 300 ? l.slice(0, 300) + '…' : l), 'echo'));
+      const todo = [];
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t || t.startsWith('#')) continue;
+        const sp = splitLine(t);
+        if (sp.unsupported) { print(MAC_HINT, 'err'); setPrompt(); return; }
+        for (const part of sp.parts) {
+          let first = '';
+          try { first = tokenize(part)[0] || ''; } catch { first = ''; }
+          if (MAC_CMDS.has(first)) { print(`${first}: that’s a Mac command. ${MAC_HINT}`, 'err'); setPrompt(); return; }
+          todo.push(part);
         }
-      } catch (e) { print(e.message, 'err'); }
+      }
+      if (!todo.length) { setPrompt(); return; }
+      hist.push(lines.length > 1 ? todo.join(' && ') : raw.trim()); hi = hist.length;
+      for (const part of todo) {
+        try { await runOne(part); }
+        catch (e) { print(e.message, 'err'); break; } // like &&: stop at the first error
+      }
       setPrompt();
     };
 
@@ -363,6 +410,15 @@ Apps.register({
       else if (opts.length > 1) { print(promptEl.textContent + input.value, 'echo'); print(opts.join('    ')); }
     };
 
+    // Pasting several lines runs them in order (like a real terminal) instead of squashing them into one line.
+    input.addEventListener('paste', (e) => {
+      const text = (e.clipboardData || window.clipboardData).getData('text');
+      if (!/\r?\n/.test(text.trim())) return;
+      e.preventDefault();
+      const before = input.value.slice(0, input.selectionStart), after = input.value.slice(input.selectionEnd);
+      input.value = '';
+      run(before + text.replace(/\s+$/, '') + after);
+    });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { const v = input.value; input.value = ''; run(v); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); if (hi > 0) input.value = hist[--hi]; }
