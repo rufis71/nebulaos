@@ -19,10 +19,9 @@ nebulaos folder for the new one (same place, same name), and press
 
 ## Publishing a new version (for the developer)
 1. Raise "version" in manifest.json (e.g. 1.4.0 -> 1.4.1).
-2. Push the change to GitHub, then push a matching tag: v1.4.1.
-   The workflow in .github/workflows builds NebulaOS.zip and publishes a release.
-   (Or by hand: GitHub > Releases > Draft a new release, tag v1.4.1, attach NebulaOS.zip.)
-3. Make sure NEBULA_UPDATE_REPO at the top of js/updates.js names that repository.
+2. Push to main on GitHub. The workflow in .github/workflows notices the new
+   version, builds NebulaOS.zip and publishes it as a release.
+   Everyone's NebulaOS then offers it under Settings > About > Check for updates.
 
 ## Verity
 Your Verity Browser (v15.6.1) is built in, unchanged: search, answers, images,

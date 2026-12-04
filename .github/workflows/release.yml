@@ -1,9 +1,11 @@
-# When a tag like v1.4.1 is pushed, build NebulaOS.zip and publish it as a GitHub Release.
-# NebulaOS checks the latest release and offers it to everyone through its Update button.
+# Whenever main gets a new "version" in manifest.json, build NebulaOS.zip and publish it as a GitHub Release.
+# NebulaOS checks the latest release and offers it to everyone through Settings › About › Check for updates.
 name: Release NebulaOS
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['manifest.json']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -12,13 +14,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { path: nebulaos }
-      - name: Check the tag matches manifest.json
+      - name: Read the version
+        id: v
+        run: echo "version=$(python3 -c "import json;print(json.load(open('nebulaos/manifest.json'))['version'])")" >> "$GITHUB_OUTPUT"
+      - name: Skip if this version is already released
+        id: exists
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          V=$(python3 -c "import json;print(json.load(open('nebulaos/manifest.json'))['version'])")
-          [ "v$V" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} doesn't match manifest version $V"; exit 1; }
+          if gh release view "v${{ steps.v.outputs.version }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
       - name: Build NebulaOS.zip
-        run: zip -r NebulaOS.zip nebulaos -x 'nebulaos/.git/*' 'nebulaos/.github/*'
+        if: steps.exists.outputs.yes != '1'
+        run: zip -r NebulaOS.zip nebulaos -x 'nebulaos/.git/*' 'nebulaos/.github/*' 'nebulaos/.gitignore'
       - name: Publish the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" NebulaOS.zip --repo "$GITHUB_REPOSITORY" --title "NebulaOS ${GITHUB_REF_NAME#v}" --generate-notes
+        if: steps.exists.outputs.yes != '1'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "v${{ steps.v.outputs.version }}" NebulaOS.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "NebulaOS ${{ steps.v.outputs.version }}" --generate-notes
