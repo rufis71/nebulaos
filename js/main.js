@@ -8,6 +8,7 @@
   OS.account = await Store.get('nebula.account', null);
   await FS.init();
 
+  await AppStore.load();
   WM.init(document.getElementById('windows'), document.getElementById('tasks'));
   Shell.init();
   Clock.listen();

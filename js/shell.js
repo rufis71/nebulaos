@@ -40,6 +40,7 @@ const Shell = {
     this.applyTheme();
     Bus.on('settings', () => this.applyTheme());
     Bus.on('fs', () => this.renderDesktop());
+    Bus.on('apps', () => this.renderDesktop());
     this.renderDesktop();
     this.buildStart();
     this.tray();
@@ -159,6 +160,17 @@ const Shell = {
     for (const id of DESKTOP_APPS) {
       const app = Apps.byId[id]; if (!app) continue;
       appIcons.push(this.dicon(app.icon, app.name, () => Apps.launch(id)));
+    }
+    for (const app of Apps.list.filter((a) => a.installed)) {
+      const icon = this.dicon(app.icon, app.name, () => Apps.launch(app.id));
+      icon.addEventListener('contextmenu', (e) => {
+        e.preventDefault(); this.select(icon);
+        OS.menu(e.clientX, e.clientY, [
+          { label: 'Open', icon: '📂', action: () => Apps.launch(app.id) },
+          { label: 'Manage in App Store', icon: '🛍️', action: () => Apps.launch('settings', { section: 'App Store' }) }
+        ]);
+      });
+      appIcons.push(icon);
     }
     let files = [];
     try { files = FS.list(HOME + '/Desktop'); } catch { /* desktop folder removed */ }

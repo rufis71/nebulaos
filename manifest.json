@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NebulaOS",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "A desktop in your new tab: windows, files, terminal and apps, plus the Verity private search engine.",
   "chrome_url_overrides": {
     "newtab": "os.html"

@@ -456,6 +456,7 @@ Apps.register({
           } }, 'Reset everything')
         ];
       },
+      'App Store': () => AppStore.section(() => { const y = pane.scrollTop; show('App Store'); pane.scrollTop = y; }),
       'Account': () => {
         const a = OS.account;
         if (a) {

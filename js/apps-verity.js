@@ -93,7 +93,8 @@ Apps.register({
 Apps.register({
   id: 'web', name: 'Web', icon: '🌐', keywords: 'website page url',
   launch(args) {
-    const win = WM.open({ appId: 'web', title: 'Web', icon: '🌐', width: 1040, height: 680, bodyClass: 'webwin' });
+    const win = WM.open({ appId: 'web', title: args.appName || 'Web', icon: args.appIcon || '🌐', width: 1040, height: 680, bodyClass: 'webwin' });
+    win.appName = args.appName || null;
     const entries = []; let idx = -1, expecting = false;
     const url = el('input', { class: 'v-omni', spellcheck: 'false', placeholder: 'Type a web address' });
     const backBtn = el('button', { class: 'v-btn', title: 'Back', onclick: () => idx > 0 && load(entries[--idx]) }, '←');
@@ -115,7 +116,7 @@ Apps.register({
     const update = (title) => {
       if (document.activeElement !== url) url.value = entries[idx] || '';
       backBtn.disabled = idx <= 0; fwdBtn.disabled = idx >= entries.length - 1;
-      if (title !== undefined) win.setTitle(title || webHost(entries[idx]));
+      if (title !== undefined) win.setTitle(win.appName || title || webHost(entries[idx]));
     };
     const showBlocked = (u, reason) => {
       frame.classList.add('hidden'); frame.src = 'about:blank';

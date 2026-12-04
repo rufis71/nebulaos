@@ -33,6 +33,11 @@ Verity's privacy shield. The arrow button opens a page in a real Chrome tab.
 If you also have the separate Verity extension installed, turn one of them off
 in chrome://extensions: both want to be your new tab page.
 
+## App Store
+Settings > App Store installs web apps (Photopea, Excalidraw, Desmos, Lichess,
+GeoFS and more), or any website you like, with a desktop icon and its own window.
+It also lists Chrome extensions that work alongside NebulaOS.
+
 ## Apps
 Verity, Files, Notepad, Terminal, Image Viewer, Settings, Web, Tabs, Bookmarks,
 History, Web, System Monitor, Clock (with reminders), Calculator, Paint, Snake.
