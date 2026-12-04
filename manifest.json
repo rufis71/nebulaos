@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NebulaOS",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "description": "A whole desktop in Chrome: windows, files, terminal and apps, plus the Verity private search engine. Click the icon to open it.",
   "action": {
     "default_title": "Open NebulaOS (Alt+Shift+N)",

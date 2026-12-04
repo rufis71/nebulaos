@@ -59,7 +59,6 @@ This whole desktop lives inside a Chrome extension.
 
 Things to try:
   • Double-click icons on the desktop to open apps
-  • Open Terminal and type "help"
   • Drag files from your real computer into the Files app
   • Right-click the desktop for more options
   • Browse and search the web with Verity, the built-in browser
@@ -85,7 +84,7 @@ const FS = {
         user: d({
           Desktop: d({ 'Welcome.txt': f(WELCOME) }),
           Documents: d({
-            'todo.txt': f('- Try the terminal (type help)\n- Draw something in Paint\n- Beat your Snake high score\n'),
+            'todo.txt': f('- Search something with Verity\n- Draw something in Paint\n- Beat your Snake high score\n'),
             'ideas.md': f('# Ideas\n\nWrite anything here. Ctrl+S saves.\n')
           }),
           Pictures: d(), Downloads: d(), Music: d()
@@ -93,7 +92,6 @@ const FS = {
       }),
       system: d({
         'version.txt': f('NebulaOS 1.0.0\n'),
-        'motd.txt': f('Welcome to NebulaOS. Type "help" to see what this shell can do.\n')
       }),
       tmp: d()
     });

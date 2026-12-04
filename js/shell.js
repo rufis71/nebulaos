@@ -29,7 +29,7 @@ const WALLPAPERS = [
 ];
 const ACCENTS = ['#7c5cff', '#38bdf8', '#22c55e', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6', '#e5e7eb'];
 
-const DESKTOP_APPS = ['verity', 'files', 'terminal', 'notepad', 'tabs', 'paint', 'snake', 'settings'];
+const DESKTOP_APPS = ['verity', 'files', 'notepad', 'tabs', 'paint', 'snake', 'settings'];
 
 const Shell = {
   selected: null,
@@ -76,7 +76,6 @@ const Shell = {
         } },
         OS.clipboard ? { label: 'Paste', icon: '📋', action: () => Shell.paste(dir) } : null,
         '-',
-        { label: 'Open Terminal', icon: '⌨️', action: () => Apps.launch('terminal') },
         { label: 'Open Desktop folder', icon: '🗂️', action: () => Apps.launch('files', { path: dir }) },
         { label: 'Change wallpaper', icon: '🎨', action: () => Apps.launch('settings') },
         { label: 'Next wallpaper', icon: '⏭️', action: () => {
@@ -94,7 +93,6 @@ const Shell = {
     if (!e.altKey || e.ctrlKey || e.metaKey) return;
     const k = e.code;
     if (k === 'Space') { e.preventDefault(); this.toggleStart(); }
-    else if (k === 'KeyT') { e.preventDefault(); Apps.launch('terminal'); }
     else if (k === 'KeyW' && WM.active) { e.preventDefault(); WM.close(WM.active); }
     else if (k === 'KeyL') { e.preventDefault(); this.lock(); }
   },

@@ -45,8 +45,8 @@ Built-in game: ATC Academy (air traffic control voice trainer) ships inside
 NebulaOS in apps/atc-academy and works offline; install it from the App Store.
 
 ## Apps
-Verity, Files, Notepad, Terminal, Image Viewer, Settings, Web, Tabs, Bookmarks,
+Verity, Files, Notepad, Image Viewer, Settings, Web, Tabs, Bookmarks,
 History, Web, System Monitor, Clock (with reminders), Calculator, Paint, Snake.
 
 ## Shortcuts
-Alt+Space start menu · Alt+T terminal · Alt+W close window · Alt+L lock
+Alt+Space start menu · Alt+W close window · Alt+L lock
