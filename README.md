@@ -34,7 +34,7 @@ Verity's privacy shield. The arrow button opens a page in a real Chrome tab.
 Your separate Verity extension can stay installed alongside NebulaOS.
 
 ## App Store
-Settings > App Store installs web apps (Photopea, Excalidraw, Desmos, Lichess,
+YouTube comes installed. Settings > App Store installs more web apps (Photopea, Excalidraw, Desmos, Lichess,
 GeoFS and more), or any website you like, with a desktop icon and its own window.
 It also lists Chrome extensions that work alongside NebulaOS.
 Built-in game: ATC Academy (air traffic control voice trainer) ships inside

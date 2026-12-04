@@ -24,7 +24,7 @@ const APP_CATALOG = [
   { cat: 'Explore', name: 'Flightradar24', icon: '🛫', url: 'https://www.flightradar24.com', desc: 'Live map of planes in the sky.' },
   { cat: 'Explore', name: 'OpenStreetMap', icon: '🗺️', url: 'https://www.openstreetmap.org', desc: 'Free world map.' },
   { cat: 'Explore', name: 'Windy', icon: '🌬️', url: 'https://www.windy.com', desc: 'Live weather and wind maps.' },
-  { cat: 'Watch', name: 'YouTube', icon: '▶️', url: 'https://www.youtube.com', desc: 'Videos. Sign-in works best in a Chrome tab (↗).' }
+  { cat: 'Watch', name: 'YouTube', icon: '▶️', url: 'https://www.youtube.com', desc: 'Watch videos. Comes installed. To sign in, press ↗ in its window to use a Chrome tab.', preinstalled: true }
 ];
 
 // Real Chrome extensions that also work on websites shown in NebulaOS windows.
@@ -44,6 +44,14 @@ const AppStore = {
 
   async load() {
     this.installed = await Store.get('nebula.apps.installed', []);
+    // Apps that come installed (once per app, so uninstalling one sticks).
+    const given = await Store.get('nebula.apps.preinstalled', []);
+    const add = APP_CATALOG.filter((a) => a.preinstalled && !given.includes(a.url));
+    for (const a of add) {
+      if (!this.isInstalled(a.url)) this.installed.push({ id: this.slug(a.name), name: a.name, icon: a.icon, url: a.url });
+      given.push(a.url);
+    }
+    if (add.length) { await Store.set('nebula.apps.installed', this.installed); await Store.set('nebula.apps.preinstalled', given); }
     this.installed.forEach((a) => this.register(a));
   },
   register(a) {
