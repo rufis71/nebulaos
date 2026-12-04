@@ -167,7 +167,12 @@ const Shell = {
         e.preventDefault(); this.select(icon);
         OS.menu(e.clientX, e.clientY, [
           { label: 'Open', icon: '📂', action: () => Apps.launch(app.id) },
-          { label: 'Manage in App Store', icon: '🛍️', action: () => Apps.launch('settings', { section: 'App Store' }) }
+          { label: 'Manage in App Store', icon: '🛍️', action: () => Apps.launch('settings', { section: 'App Store' }) },
+          '-',
+          { label: 'Uninstall', icon: '🗑️', action: async () => {
+            const rec = AppStore.installed.find((x) => x.id === app.id);
+            if (rec && await OS.confirm(`Uninstall ${app.name}?`, 'You can install it again from Settings › App Store.', 'Uninstall', true)) AppStore.uninstall(rec.url);
+          } }
         ]);
       });
       appIcons.push(icon);
@@ -180,6 +185,17 @@ const Shell = {
       icons.push(icon);
     }
     this.desktop.replaceChildren(el('div', { class: 'dcol right' }, appIcons, icons));
+    // One long word (like "OpenStreetMap") would otherwise break mid-word: shrink its text until it fits.
+    requestAnimationFrame(() => this.desktop.querySelectorAll('.dicon-label').forEach((lab) => {
+      const words = lab.textContent.split(/\s+/);
+      const ctx = (this._measure = this._measure || document.createElement('canvas').getContext('2d'));
+      const font = getComputedStyle(lab).fontFamily;
+      const room = lab.parentElement.clientWidth - 10; // the icon's width, less its padding
+      for (let size = 12; size >= 10; size -= 0.5) {
+        ctx.font = `${size}px ${font}`;
+        if (words.every((w) => ctx.measureText(w).width <= room) || size === 10) { if (size < 12) lab.style.fontSize = size + 'px'; break; }
+      }
+    }));
   },
 
   dicon(glyph, label, open) {

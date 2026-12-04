@@ -236,6 +236,7 @@ Apps.register({
       return t;
     };
 
+    const need = (a, usage) => { if (!a.length) throw new Error('usage: ' + usage); return a; };
     const cmds = {
       help: { d: 'List commands', f: (a, io) => {
         Object.entries(cmds).forEach(([k, v]) => io.out(`  ${k.padEnd(10)} ${v.d}`));
@@ -255,14 +256,16 @@ Apps.register({
       } },
       cd: { d: 'Change directory', f: (a) => {
         const t = R(a[0] || '~');
-        if (!FS.isDir(t)) throw new Error(`cd: ${a[0]}: Not a directory`);
+        if (!FS.exists(t)) throw new Error(`cd: ${a[0]}: No such folder`);
+        if (!FS.isDir(t)) throw new Error(`cd: ${a[0]}: Not a folder`);
         cwd = t;
       } },
-      mkdir: { d: 'Make directory  (-p for parents)', f: (a) => { const p = a.includes('-p'); a.filter((x) => x !== '-p').forEach((d) => FS.mkdir(R(d), p)); } },
-      touch: { d: 'Create empty file', f: (a) => a.forEach((f) => { if (!FS.exists(R(f))) FS.write(R(f), ''); }) },
-      cat: { d: 'Print file contents', f: (a, io) => a.forEach((f) => { const c = FS.read(R(f)); io.out(c.startsWith('data:') ? `[binary data, ${OS.fmtSize(c.length)}]` : c.replace(/\n$/, '')); }) },
+      mkdir: { d: 'Make directory  (-p for parents)', f: (a) => { need(a.filter((x) => x !== '-p'), 'mkdir FOLDER'); const p = a.includes('-p'); a.filter((x) => x !== '-p').forEach((d) => FS.mkdir(R(d), p)); } },
+      touch: { d: 'Create empty file', f: (a) => need(a, 'touch FILE').forEach((f) => { if (!FS.exists(R(f))) FS.write(R(f), ''); }) },
+      cat: { d: 'Print file contents', f: (a, io) => need(a, 'cat FILE').forEach((f) => { const c = FS.read(R(f)); io.out(c.startsWith('data:') ? `[binary data, ${OS.fmtSize(c.length)}]` : c.replace(/\n$/, '')); }) },
       echo: { d: 'Print text', f: (a, io) => io.out(a.join(' ')) },
       rm: { d: 'Remove file  (-r for folders)', f: (a) => {
+        need(a.filter((x) => !x.startsWith('-')), 'rm FILE  (rm -r FOLDER for folders)');
         const r = a.some((x) => /^-r|^-rf|^-fr/.test(x));
         a.filter((x) => !x.startsWith('-')).forEach((f) => {
           const p = R(f);
@@ -280,7 +283,7 @@ Apps.register({
         if (a.length < 2) throw new Error('usage: grep TEXT FILE');
         FS.read(R(a[1])).split('\n').forEach((l, i) => { if (l.toLowerCase().includes(a[0].toLowerCase())) io.out(`${i + 1}: ${l}`); });
       } },
-      wc: { d: 'Count lines, words, chars', f: (a, io) => { const c = FS.read(R(a[0])); io.out(`${c.split('\n').length} lines  ${c.split(/\s+/).filter(Boolean).length} words  ${c.length} chars`); } },
+      wc: { d: 'Count lines, words, chars', f: (a, io) => { need(a, 'wc FILE'); const c = FS.read(R(a[0])); io.out(`${c.split('\n').length} lines  ${c.split(/\s+/).filter(Boolean).length} words  ${c.length} chars`); } },
       edit: { d: 'Open a file in Notepad', f: (a) => { const p = R(a[0] || 'untitled.txt'); if (!FS.exists(p)) FS.write(p, ''); Apps.launch('notepad', { path: p }); } },
       open: { d: 'Open a file, folder, app, or URL', f: (a, io) => {
         const t = a.join(' ');
@@ -289,6 +292,8 @@ Apps.register({
         if (app) return Apps.launch(app.id);
         if (FS.exists(R(t))) return OS.openPath(R(t));
         if (OS.looksLikeUrl(t)) return OS.browse(t);
+        const store = typeof APP_CATALOG !== 'undefined' && APP_CATALOG.find((x) => x.name.toLowerCase() === t.toLowerCase());
+        if (store) throw new Error(`open: ${store.name} isn’t installed yet. Get it in Settings › App Store.`);
         throw new Error(`open: can’t find “${t}”. Try "apps" to list apps.`);
       } },
       apps: { d: 'List installed apps', f: (a, io) => Apps.list.forEach((x) => io.out(`  ${OS.iconText(x.icon)}  ${x.id.padEnd(10)} ${x.name}`)) },
