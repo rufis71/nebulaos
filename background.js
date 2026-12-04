@@ -1,5 +1,7 @@
 // Verity (search engine, privacy shield, tracker blocking) runs in this same service worker.
 importScripts('verity/background.js');
+// Self-updating: downloads new versions and serves them to NebulaOS (see nebula-updater.js).
+importScripts('nebula-updater.js');
 
 // NebulaOS background service worker
 
@@ -29,21 +31,3 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 
-// Updates: once a new version has been written into the nebulaos folder (Settings › About / the Update button),
-// it takes over the next time NebulaOS is closed completely. When the last NebulaOS tab closes,
-// reload the extension so Chrome reads the new files from disk.
-async function nebulaOpenPages() {
-  const base = chrome.runtime.getURL('');
-  const tabs = await chrome.tabs.query({});
-  return tabs.filter((t) => (t.url || t.pendingUrl || '').startsWith(base));
-}
-chrome.tabs.onRemoved.addListener(async () => {
-  const { 'nebula.update.pending': pending } = await chrome.storage.local.get('nebula.update.pending');
-  if (!pending || pending === chrome.runtime.getManifest().version) return;
-  if ((await nebulaOpenPages()).length) return;
-  chrome.runtime.reload();
-});
-chrome.runtime.onInstalled.addListener(async () => {
-  const { 'nebula.update.pending': pending } = await chrome.storage.local.get('nebula.update.pending');
-  if (pending && pending === chrome.runtime.getManifest().version) await chrome.storage.local.remove('nebula.update.pending');
-});

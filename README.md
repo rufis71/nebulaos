@@ -11,12 +11,16 @@ A desktop operating system that runs as a Chrome extension.
    NebulaOS opens only when you click it; your new tabs stay normal.
 
 ## Updating
-NebulaOS checks for new versions every few hours (or Settings > About >
-Check for updates) and downloads them by itself. Click **⬆️ Update ready** in the
-taskbar, then **Install update**. The first time, Chrome asks you to pick your
-nebulaos folder and allow NebulaOS to save changes to it. Then close NebulaOS
-completely (all its tabs) and open it again: the new version is running.
+Nothing to do. NebulaOS checks for new versions by itself every few hours, even
+while it's closed, and saves them inside Chrome (no downloads, no folders).
+If NebulaOS was closed, the next time you open it you're on the new version.
+If it was open, the taskbar shows "Restart to update"; it switches over the
+next time you close NebulaOS and open it again (or press Restart now).
 Your files, settings and apps are kept.
+
+Rarely, an update changes NebulaOS's core (manifest.json, background.js,
+nebula-updater.js, nav.js, or Verity's background files). Chrome only lets
+those change by hand, so NebulaOS shows "New version" with a link instead.
 
 ## Publishing a new version (for the developer)
 1. Raise "version" in manifest.json (e.g. 1.4.0 -> 1.4.1).

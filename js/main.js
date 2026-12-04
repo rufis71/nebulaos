@@ -25,7 +25,7 @@
       }
     });
   }
-  Updates.init();
+  await Updates.init();
 
   window.addEventListener('beforeunload', () => { if (FS._t) FS.flush(); });
   document.addEventListener('contextmenu', (e) => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
@@ -34,10 +34,6 @@
   setTimeout(() => {
     bootEl.classList.add('done');
     setTimeout(() => bootEl.remove(), 500);
-    if (OS.settings.lastVersion && OS.settings.lastVersion !== OS.version) {
-      setTimeout(() => OS.toast(`NebulaOS updated to ${OS.version}`, '✨', 6000), 600);
-    }
-    if (OS.settings.lastVersion !== OS.version) { OS.settings.lastVersion = OS.version; OS.saveSettings(); }
     if (!OS.settings.welcomed) {
       OS.settings.welcomed = true; OS.saveSettings();
       setTimeout(() => OS.openPath(HOME + '/Desktop/Welcome.txt'), 400);

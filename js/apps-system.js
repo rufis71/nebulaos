@@ -497,23 +497,22 @@ Apps.register({
           el('p', { class: 'dim' }, `${Apps.list.length} apps installed · running on ${navigator.userAgentData?.platform || navigator.platform}`),
           (() => {
             const status = el('p', { class: 'dim small' });
-            const show = el('button', { class: 'btn primary hidden', onclick: () => Updates.dialog() }, Updates.pending ? '⟳ Finish updating' : '⬆️ Get the update');
-            const check = el('button', { class: 'btn', onclick: async () => {
-              status.textContent = 'Checking…';
-              const r = await Updates.check(true);
-              show.classList.toggle('hidden', r.status !== 'available' && r.status !== 'pending');
+            const restart = el('button', { class: 'btn primary hidden', onclick: () => Updates.restart() }, '⟳ Restart now');
+            const say = (r) => {
+              restart.classList.toggle('hidden', r.status !== 'ready');
               status.textContent = {
-                pending: `Version ${r.release && r.release.version} is installed — close NebulaOS completely and reopen it to finish.`,
-                off: 'Update checks aren’t set up in this copy of NebulaOS.',
-                'none-published': 'No versions have been published yet.',
-                current: 'You’re on the latest version.',
-                available: `Version ${r.release && r.release.version} is available.`,
-                error: `Couldn’t check: ${r.message}`
-              }[r.status];
-            } }, 'Check for updates');
-            if (Updates.pending) { show.classList.remove('hidden'); status.textContent = `Version ${Updates.pending} is installed — close NebulaOS completely and reopen it to finish.`; }
-            else if (Updates.latest) { show.classList.remove('hidden'); status.textContent = `Version ${Updates.latest.version} is available.`; }
-            return el('div', { class: 'btn-row center' }, check, show, status);
+                current: 'You’re on the latest version. NebulaOS checks for updates by itself.',
+                ready: `Version ${r.version} is ready. It starts the next time you open NebulaOS, or restart now.`,
+                downloading: `Downloading version ${r.version}…`,
+                checking: 'Checking…',
+                core: `Version ${r.version} changes the core of NebulaOS, so this one needs a one-time reinstall from the release page.`,
+                error: `Couldn’t check: ${r.message}`,
+                off: 'Updates only work in the Chrome extension.'
+              }[r.status] || '';
+            };
+            if (Updates.state) say(Updates.state);
+            const check = el('button', { class: 'btn', onclick: async () => { say({ status: 'checking' }); say(await Updates.check()); } }, 'Check for updates');
+            return el('div', { class: 'btn-row center' }, check, restart, status);
           })())
       ]
     };
