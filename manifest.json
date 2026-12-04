@@ -1,13 +1,10 @@
 {
   "manifest_version": 3,
   "name": "NebulaOS",
-  "version": "1.7.1",
-  "description": "A desktop in your new tab: windows, files, terminal and apps, plus the Verity private search engine.",
-  "chrome_url_overrides": {
-    "newtab": "os.html"
-  },
+  "version": "1.7.2",
+  "description": "A whole desktop in Chrome: windows, files, terminal and apps, plus the Verity private search engine. Click the icon to open it.",
   "action": {
-    "default_title": "Open NebulaOS",
+    "default_title": "Open NebulaOS (Alt+Shift+N)",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -71,5 +68,14 @@
       }
     ]
   },
-  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxLcdZ4fOOja5DXlOSCWK6IjNNhAQTOnEvuF0seDA5UCRLTYopezEbEoZDAdibrbghrpKvPs+8DO+11wO8lvgdYnNKFmH9so1Ro0Ylj39I717zRReqQFwVbVBug0FVvcTuV+eCD7hSsnmSNLUAd/vjDtAsrXYef4LjqqrKSYfOBDTs4rvZN3AHjsoeQ9NqODzFG+EmSonaGmza71PLQGIyjxpEMyTI+JC2n+hpY77jaZyaS1uA49Glwv6Ce1yBEUIASaCEL2mpMKzX1i5ZwfLAfHCholi726aZiMA/YJETxZ7DIU4cJ3OCrKtWfSPTMqE+1J3/UNBchmoO1mICK/wWQIDAQAB"
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxLcdZ4fOOja5DXlOSCWK6IjNNhAQTOnEvuF0seDA5UCRLTYopezEbEoZDAdibrbghrpKvPs+8DO+11wO8lvgdYnNKFmH9so1Ro0Ylj39I717zRReqQFwVbVBug0FVvcTuV+eCD7hSsnmSNLUAd/vjDtAsrXYef4LjqqrKSYfOBDTs4rvZN3AHjsoeQ9NqODzFG+EmSonaGmza71PLQGIyjxpEMyTI+JC2n+hpY77jaZyaS1uA49Glwv6Ce1yBEUIASaCEL2mpMKzX1i5ZwfLAfHCholi726aZiMA/YJETxZ7DIU4cJ3OCrKtWfSPTMqE+1J3/UNBchmoO1mICK/wWQIDAQAB",
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+N",
+        "mac": "Alt+Shift+N"
+      },
+      "description": "Open NebulaOS"
+    }
+  }
 }

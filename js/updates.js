@@ -197,7 +197,7 @@ const Updates = {
         const parts = [el('div', { class: 'modal-title' }, this.pending ? `NebulaOS ${this.pending} is installed` : `NebulaOS ${r.version} is available`)];
         if (this.pending) {
           parts.push(
-            el('p', { class: 'dim' }, 'To finish, close NebulaOS completely — every NebulaOS tab and new tab — and open it again. The new version starts then.'),
+            el('p', { class: 'dim' }, 'To finish, close NebulaOS completely (every NebulaOS tab) and open it again. The new version starts then.'),
             el('div', { class: 'modal-btns' },
               el('button', { class: 'btn', onclick: () => done(null) }, 'Later'),
               el('button', { class: 'btn primary', onclick: () => this.restart() }, '⟳ Restart now')));

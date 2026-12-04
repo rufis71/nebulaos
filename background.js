@@ -30,12 +30,12 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 
 // Updates: once a new version has been written into the nebulaos folder (Settings › About / the Update button),
-// it takes over the next time NebulaOS is closed completely. When the last NebulaOS tab or new tab closes,
+// it takes over the next time NebulaOS is closed completely. When the last NebulaOS tab closes,
 // reload the extension so Chrome reads the new files from disk.
 async function nebulaOpenPages() {
   const base = chrome.runtime.getURL('');
   const tabs = await chrome.tabs.query({});
-  return tabs.filter((t) => (t.url || t.pendingUrl || '').startsWith(base) || /^chrome:\/\/newtab/.test(t.url || t.pendingUrl || ''));
+  return tabs.filter((t) => (t.url || t.pendingUrl || '').startsWith(base));
 }
 chrome.tabs.onRemoved.addListener(async () => {
   const { 'nebula.update.pending': pending } = await chrome.storage.local.get('nebula.update.pending');
