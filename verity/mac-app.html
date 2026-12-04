@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="icons/icon48.png"><title>Verity for Mac menu bar</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,#0f0c29,#241b5c 60%,#302b63);color:#f3f2ff;min-height:100vh;padding:32px 16px}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:26px;margin-bottom:6px}.sub{color:#b4b0d6;margin-bottom:24px;line-height:1.55}
+ol{margin:0 0 22px 22px;line-height:1.8;font-size:15px}li{margin-bottom:6px}
+kbd{background:rgba(255,255,255,.14);border-radius:5px;padding:1px 6px;font-size:13px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px;margin-bottom:18px}
+textarea{width:100%;height:150px;background:#0c0a22;color:#cfcaff;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px;font:12px ui-monospace,Menlo,monospace;resize:vertical}
+button{background:#8b7cff;color:#fff;border:none;border-radius:10px;padding:11px 20px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;margin-top:10px}
+button:active{transform:scale(.98)}.note{font-size:13px;color:#b4b0d6;line-height:1.6}
+.warn{display:none;color:#ffd7d7;background:#4a1620;border:1px solid #a33;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:14px}
+#back{position:fixed;top:14px;right:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:9px 16px;border-radius:999px;z-index:5}#back:hover{background:rgba(255,255,255,.2)}.wrap{padding-top:28px}</style></head><body><a id="back" href="newtab.html">Back to Verity →</a><div class="wrap">
+<img src="icons/logo.png" width="64" height="64" alt="" style="border-radius:50%;margin-bottom:12px"><h1>Verity in your Mac menu bar</h1>
+<p class="sub">Adds a small Verity icon next to your battery. Click it, type a question, and get a short answer — with a link to the full results here in Chrome. Free, and nothing to download.</p>
+<div class="warn" id="notmac">This works on Macs only. Open this page on your Mac to install it.</div>
+<div class="card">
+<ol>
+<li>Click <b>Copy code</b> below.</li>
+<li>Open <b>Terminal</b>: press <kbd>⌘</kbd> + <kbd>Space</kbd>, type <i>Terminal</i>, press <kbd>Enter</kbd>.</li>
+<li>Paste with <kbd>⌘</kbd> + <kbd>V</kbd>, then press <kbd>Enter</kbd>.</li>
+<li>First time only: a window may ask to install Apple’s free Command Line Tools. Click <b>Install</b>, wait until it finishes, then paste and press <kbd>Enter</kbd> again.</li>
+<li>Wait about a minute. The Verity logo appears in your menu bar.</li>
+</ol>
+<textarea id="code" readonly spellcheck="false"></textarea>
+<button id="copy">Copy code</button> <span id="copied" class="note" style="margin-left:8px"></span>
+</div>
+<p class="note">The code builds the app on your own Mac from its source, so nothing is downloaded from anywhere else. To remove it later, click the menu-bar icon and choose Quit, then delete the <b>VerityMenu</b> folder in your home folder.</p>
+</div><script src="macpayload.js"></script><script src="mac-app.js"></script></body></html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NebulaOS</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="css/os.css">
+</head>
+<body>
+  <div id="boot">
+    <img src="icons/icon128.png" alt="">
+    <div class="boot-name">NebulaOS</div>
+    <div class="boot-bar"><div></div></div>
+  </div>
+
+  <div id="os">
+    <div id="desktop"></div>
+    <div id="windows"></div>
+    <div id="startmenu" class="hidden"></div>
+    <div id="taskbar">
+      <button id="startbtn" title="Start"><img src="icons/icon32.png" alt=""></button>
+      <div id="tasks"></div>
+      <div id="tray">
+        <span id="tray-tabs" title="Open Chrome tabs"></span>
+        <span id="tray-clock" title="Clock"></span>
+      </div>
+    </div>
+    <div id="toasts"></div>
+    <div id="lock" class="hidden"></div>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/wm.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/apps-system.js"></script>
+  <script src="js/apps-chrome.js"></script>
+  <script src="js/apps-fun.js"></script>
+  <script src="js/apps-verity.js"></script>
+  <script src="js/updates.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

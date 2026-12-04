@@ -1,0 +1,24 @@
+# When a tag like v1.4.1 is pushed, build NebulaOS.zip and publish it as a GitHub Release.
+# NebulaOS checks the latest release and offers it to everyone through its Update button.
+name: Release NebulaOS
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: nebulaos }
+      - name: Check the tag matches manifest.json
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('nebulaos/manifest.json'))['version'])")
+          [ "v$V" = "${GITHUB_REF_NAME}" ] || { echo "Tag ${GITHUB_REF_NAME} doesn't match manifest version $V"; exit 1; }
+      - name: Build NebulaOS.zip
+        run: zip -r NebulaOS.zip nebulaos -x 'nebulaos/.git/*' 'nebulaos/.github/*'
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" NebulaOS.zip --repo "$GITHUB_REPOSITORY" --title "NebulaOS ${GITHUB_REF_NAME#v}" --generate-notes

@@ -1,0 +1,67 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "doubleclick.net",
+        "googlesyndication.com",
+        "googleadservices.com",
+        "googletagservices.com",
+        "adservice.google.com",
+        "google-analytics.com",
+        "connect.facebook.net",
+        "scorecardresearch.com",
+        "quantserve.com",
+        "outbrain.com",
+        "taboola.com",
+        "adnxs.com",
+        "criteo.com",
+        "criteo.net",
+        "amazon-adsystem.com",
+        "adsrvr.org",
+        "rubiconproject.com",
+        "pubmatic.com",
+        "openx.net",
+        "casalemedia.com",
+        "moatads.com",
+        "hotjar.com",
+        "mixpanel.com",
+        "krxd.net",
+        "bluekai.com",
+        "demdex.net",
+        "everesttech.net",
+        "advertising.com",
+        "2mdn.net",
+        "serving-sys.com",
+        "mathtag.com",
+        "agkn.com",
+        "bidswitch.net",
+        "yieldmo.com",
+        "sharethrough.com",
+        "smartadserver.com",
+        "tapad.com",
+        "contextweb.com",
+        "adform.net",
+        "adsymptotic.com",
+        "sitescout.com",
+        "turn.com",
+        "zedo.com"
+      ],
+      "resourceTypes": [
+        "script",
+        "image",
+        "xmlhttprequest",
+        "sub_frame",
+        "ping",
+        "stylesheet",
+        "font",
+        "media",
+        "other"
+      ]
+    }
+  }
+]

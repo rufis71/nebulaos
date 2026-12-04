@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "NebulaOS",
+  "version": "1.4.0",
+  "description": "A desktop in your new tab: windows, files, terminal and apps, plus the Verity private search engine.",
+  "chrome_url_overrides": {
+    "newtab": "os.html"
+  },
+  "action": {
+    "default_title": "Open NebulaOS",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "bookmarks",
+    "history",
+    "alarms",
+    "notifications",
+    "system.cpu",
+    "system.memory",
+    "declarativeNetRequestWithHostAccess",
+    "declarativeNetRequest",
+    "downloads"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "nav.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    }
+  ],
+  "minimum_chrome_version": "121",
+  "omnibox": {
+    "keyword": "v"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "https_upgrade",
+        "enabled": true,
+        "path": "verity/rules_https.json"
+      },
+      {
+        "id": "trackers",
+        "enabled": true,
+        "path": "verity/rules_trackers.json"
+      }
+    ]
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxLcdZ4fOOja5DXlOSCWK6IjNNhAQTOnEvuF0seDA5UCRLTYopezEbEoZDAdibrbghrpKvPs+8DO+11wO8lvgdYnNKFmH9so1Ro0Ylj39I717zRReqQFwVbVBug0FVvcTuV+eCD7hSsnmSNLUAd/vjDtAsrXYef4LjqqrKSYfOBDTs4rvZN3AHjsoeQ9NqODzFG+EmSonaGmza71PLQGIyjxpEMyTI+JC2n+hpY77jaZyaS1uA49Glwv6Ce1yBEUIASaCEL2mpMKzX1i5ZwfLAfHCholi726aZiMA/YJETxZ7DIU4cJ3OCrKtWfSPTMqE+1J3/UNBchmoO1mICK/wWQIDAQAB"
+}
