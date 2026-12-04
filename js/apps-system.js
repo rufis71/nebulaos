@@ -492,12 +492,13 @@ Apps.register({
           el('p', { class: 'dim' }, `${Apps.list.length} apps installed · running on ${navigator.userAgentData?.platform || navigator.platform}`),
           (() => {
             const status = el('p', { class: 'dim small' });
-            const show = el('button', { class: 'btn primary hidden', onclick: () => Updates.dialog() }, '⬆️ Get the update');
+            const show = el('button', { class: 'btn primary hidden', onclick: () => Updates.dialog() }, Updates.pending ? '⟳ Finish updating' : '⬆️ Get the update');
             const check = el('button', { class: 'btn', onclick: async () => {
               status.textContent = 'Checking…';
               const r = await Updates.check(true);
-              show.classList.toggle('hidden', r.status !== 'available');
+              show.classList.toggle('hidden', r.status !== 'available' && r.status !== 'pending');
               status.textContent = {
+                pending: `Version ${r.release && r.release.version} is installed — close NebulaOS completely and reopen it to finish.`,
                 off: 'Update checks aren’t set up in this copy of NebulaOS.',
                 'none-published': 'No versions have been published yet.',
                 current: 'You’re on the latest version.',
@@ -505,7 +506,8 @@ Apps.register({
                 error: `Couldn’t check: ${r.message}`
               }[r.status];
             } }, 'Check for updates');
-            if (Updates.latest) { show.classList.remove('hidden'); status.textContent = `Version ${Updates.latest.version} is available.`; }
+            if (Updates.pending) { show.classList.remove('hidden'); status.textContent = `Version ${Updates.pending} is installed — close NebulaOS completely and reopen it to finish.`; }
+            else if (Updates.latest) { show.classList.remove('hidden'); status.textContent = `Version ${Updates.latest.version} is available.`; }
             return el('div', { class: 'btn-row center' }, check, show, status);
           })())
       ]

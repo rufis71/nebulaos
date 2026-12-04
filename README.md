@@ -12,10 +12,12 @@ Don't want it on every new tab? Delete the `chrome_url_overrides` block in
 manifest.json and reload the extension; the toolbar button still opens it.
 
 ## Updating
-When a new version is out, NebulaOS shows a **⬆️ Update** button in the taskbar
-(or check in Settings > About). Click it, download the update, swap the old
-nebulaos folder for the new one (same place, same name), and press
-**Reload NebulaOS**. Your files and settings are kept.
+NebulaOS checks for new versions every few hours (or Settings > About >
+Check for updates) and downloads them by itself. Click **⬆️ Update ready** in the
+taskbar, then **Install update**. The first time, Chrome asks you to pick your
+nebulaos folder and allow NebulaOS to save changes to it. Then close NebulaOS
+completely (all its tabs) and open it again: the new version is running.
+Your files, settings and apps are kept.
 
 ## Publishing a new version (for the developer)
 1. Raise "version" in manifest.json (e.g. 1.4.0 -> 1.4.1).
