@@ -8,6 +8,22 @@
   OS.account = await Store.get('nebula.account', null);
   await FS.init();
 
+  // One-time cleanup (1.8.3): earlier versions came with sample files and a few system files.
+  // Remove them so Files only shows your own files — but only if they're unchanged.
+  if (!OS.settings.cleanedSampleFiles) {
+    const rmIf = (path, test) => { try { const n = FS.get(path); if (n && test(n)) FS.rm(path); } catch (e) { console.warn('cleanup', e); } };
+    const isText = (vals) => (n) => n.type === 'file' && vals.includes(n.content);
+    rmIf(HOME + '/Desktop/Welcome.txt', (n) => n.type === 'file' && n.content.startsWith('Welcome to NebulaOS!\n\nThis whole desktop lives inside a Chrome extension.') && n.content.includes('Everything you save here is stored in your browser'));
+    rmIf(HOME + '/Documents/todo.txt', isText([
+      '- Try the terminal (type help)\n- Draw something in Paint\n- Beat your Snake high score\n',
+      '- Search something with Verity\n- Draw something in Paint\n- Beat your Snake high score\n']));
+    rmIf(HOME + '/Documents/ideas.md', isText(['# Ideas\n\nWrite anything here. Ctrl+S saves.\n']));
+    rmIf('/system', (n) => n.type === 'dir' && Object.keys(n.children).every((k) => k === 'version.txt' || k === 'motd.txt'));
+    rmIf('/tmp', (n) => n.type === 'dir' && !Object.keys(n.children).length);
+    OS.settings.cleanedSampleFiles = true;
+    await OS.saveSettings();
+  }
+
   // One-time cleanup: before 1.8.1, pasting Mac code (like the Verity Mac-app command) into Terminal squashed it into
   // one line and made empty folders named after its pieces. Remove those — only if they're empty and in the home folder.
   if (!OS.settings.cleanedPasteJunk) {
@@ -52,7 +68,7 @@
     setTimeout(() => bootEl.remove(), 500);
     if (!OS.settings.welcomed) {
       OS.settings.welcomed = true; OS.saveSettings();
-      setTimeout(() => OS.openPath(HOME + '/Desktop/Welcome.txt'), 400);
+      setTimeout(() => OS.toast('Welcome to NebulaOS! Double-click an icon to start.', '🪐', 6000), 400);
     }
   }, wait);
 })();

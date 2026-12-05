@@ -220,7 +220,7 @@ const Shell = {
       Apps.list.filter((a) => a.name.toLowerCase().includes(ql) || (a.keywords || '').includes(ql))
         .forEach((a) => results.push({ icon: a.icon, label: a.name, sub: 'App', go: () => Apps.launch(a.id) }));
       let n = 0;
-      FS.walk('/', (p, node) => {
+      FS.walk(HOME, (p, node) => {
         if (n < 8 && FS.basename(p).toLowerCase().includes(ql)) {
           n++; results.push({ icon: OS.fileIcon(FS.basename(p), node.type), label: FS.basename(p), sub: FS.pretty(FS.split(p)[0]), go: () => OS.openPath(p) });
         }

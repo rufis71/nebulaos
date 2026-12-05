@@ -53,21 +53,6 @@ function el(tag, attrs, ...kids) {
 }
 
 /* ---------------- Virtual file system ---------------- */
-const WELCOME = `Welcome to NebulaOS!
-
-This whole desktop lives inside a Chrome extension.
-
-Things to try:
-  • Double-click icons on the desktop to open apps
-  • Drag files from your real computer into the Files app
-  • Right-click the desktop for more options
-  • Browse and search the web with Verity, the built-in browser
-  • Use Tabs, Bookmarks and History to drive Chrome itself
-  • Set a reminder in Clock — it pings you even when this tab is closed
-
-Everything you save here is stored in your browser and survives restarts.
-`;
-
 const FS = {
   root: null,
   _t: null,
@@ -77,23 +62,12 @@ const FS = {
   },
   defaultTree() {
     const now = Date.now();
-    const f = (content) => ({ type: 'file', content, mtime: now });
     const d = (children = {}) => ({ type: 'dir', children, mtime: now });
+    // Only empty folders for your own files: NebulaOS adds no sample or system files.
     return d({
       home: d({
-        user: d({
-          Desktop: d({ 'Welcome.txt': f(WELCOME) }),
-          Documents: d({
-            'todo.txt': f('- Search something with Verity\n- Draw something in Paint\n- Beat your Snake high score\n'),
-            'ideas.md': f('# Ideas\n\nWrite anything here. Ctrl+S saves.\n')
-          }),
-          Pictures: d(), Downloads: d(), Music: d()
-        })
-      }),
-      system: d({
-        'version.txt': f('NebulaOS 1.0.0\n'),
-      }),
-      tmp: d()
+        user: d({ Desktop: d(), Documents: d(), Pictures: d(), Downloads: d(), Music: d() })
+      })
     });
   },
   save() { clearTimeout(this._t); this._t = setTimeout(() => this.flush(), 300); Bus.emit('fs'); },
@@ -119,6 +93,8 @@ const FS = {
     }
     return n || null;
   },
+  // Your files live under HOME; Files and search never show anything outside it.
+  isMine(p) { return p === HOME || p.startsWith(HOME + '/'); },
   exists(p) { return !!this.get(p); },
   isDir(p) { const n = this.get(p); return !!n && n.type === 'dir'; },
   list(path) {

@@ -18,7 +18,8 @@ Apps.register({
 
     const go = (p, push = true) => {
       p = FS.resolve(p, cwd);
-      if (!FS.isDir(p)) return OS.toast(`Not a folder: ${p}`, '⚠️');
+      if (!FS.isMine(p)) p = HOME; // Files only shows your own files
+      if (!FS.isDir(p)) return OS.toast(`Not a folder: ${FS.pretty(p)}`, '⚠️');
       if (push && p !== cwd) back.push(cwd);
       cwd = p; selected = null; render();
     };
@@ -32,12 +33,12 @@ Apps.register({
     };
 
     const places = [['🏠', 'Home', HOME], ['🖥️', 'Desktop', HOME + '/Desktop'], ['📄', 'Documents', HOME + '/Documents'],
-      ['🖼️', 'Pictures', HOME + '/Pictures'], ['📥', 'Downloads', HOME + '/Downloads'], ['🎵', 'Music', HOME + '/Music'], ['💽', 'System root', '/']];
+      ['🖼️', 'Pictures', HOME + '/Pictures'], ['📥', 'Downloads', HOME + '/Downloads'], ['🎵', 'Music', HOME + '/Music']];
     const side = el('div', { class: 'files-side' });
 
     const toolbar = el('div', { class: 'toolbar' },
       el('button', { class: 'tb', title: 'Back', onclick: () => back.length && go(back.pop(), false) }, '←'),
-      el('button', { class: 'tb', title: 'Up', onclick: () => go(FS.split(cwd)[0]) }, '↑'),
+      el('button', { class: 'tb', title: 'Up', onclick: () => cwd !== HOME && go(FS.split(cwd)[0]) }, '↑'),
       pathInput,
       el('button', { class: 'tb', title: 'New folder', onclick: newFolder }, '📁＋'),
       el('button', { class: 'tb', title: 'New file', onclick: newFile }, '📄＋'),
@@ -80,7 +81,7 @@ Apps.register({
     grid.addEventListener('mousedown', (e) => { if (!e.target.closest('.fitem')) { selected = null; grid.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel')); } });
     grid.addEventListener('keydown', (e) => {
       if (e.target !== grid) return;
-      if (e.key === 'Backspace') go(FS.split(cwd)[0]);
+      if (e.key === 'Backspace' && cwd !== HOME) go(FS.split(cwd)[0]);
       if (!selected) return;
       if (e.key === 'Delete') Shell.remove(selected);
       if (e.key === 'F2') Shell.rename(selected);
@@ -248,7 +249,7 @@ Apps.register({
       'Storage': () => {
         const used = el('span', {}, '…');
         Store.bytesUsed().then((b) => { used.textContent = OS.fmtSize(b); });
-        let files = 0, dirs = 0; FS.walk('/', (p, n) => (n.type === 'file' ? files++ : dirs++));
+        let files = 0, dirs = 0; FS.walk(HOME, (p, n) => (n.type === 'file' ? files++ : dirs++));
         const restore = el('input', { type: 'file', accept: '.json,application/json', style: { display: 'none' } });
         restore.addEventListener('change', () => {
           const f = restore.files[0]; if (!f) return;
