@@ -35,14 +35,21 @@ const Updates = {
 
   restart() { FS.flush().then(() => this.request('apply')); },
 
+  // Ask the background to check, unless it checked in the last few minutes (keeps GitHub happy).
+  maybeCheck() {
+    const s = this.state;
+    if (!s || ['checking', 'downloading'].includes(s.status) && Date.now() - (s.t || 0) < 120000) return;
+    if (Date.now() - (s.t || 0) > 10 * 60e3) this.request('check');
+  },
+
   badge() {
     const s = this.state || {};
     let b = document.getElementById('tray-update');
-    const label = s.status === 'ready' ? '⟳ Restart to update' : s.status === 'downloading' ? '⬇️ Updating…' : (s.status === 'core' && this.newer(s.version, OS.version)) ? '⬆️ New version' : null;
+    const label = s.status === 'ready' ? '⟳ Refresh to update' : s.status === 'downloading' ? '⬇️ Updating…' : (s.status === 'core' && this.newer(s.version, OS.version)) ? '⬆️ New version' : null;
     if (!label) { if (b) b.remove(); return; }
-    if (!b) { b = el('span', { id: 'tray-update', onclick: () => this.dialog() }); document.getElementById('tray').prepend(b); }
+    if (!b) { b = el('span', { id: 'tray-update', onclick: () => ((this.state || {}).status === 'ready' ? this.restart() : this.dialog()) }); document.getElementById('tray').prepend(b); }
     b.textContent = label;
-    b.title = s.status === 'ready' ? `NebulaOS ${s.version} is ready — it starts the next time you open NebulaOS` : 'Downloading a NebulaOS update';
+    b.title = s.status === 'ready' ? `NebulaOS ${s.version} is ready — click to refresh and start using it` : s.status === 'core' ? 'A new version needs a one-time reinstall' : 'Downloading a NebulaOS update';
   },
 
   dialog() {
@@ -76,9 +83,11 @@ const Updates = {
       const prev = this.state && this.state.status;
       this.state = c['nebula.update.state'].newValue;
       this.badge();
-      if (this.state && this.state.status === 'ready' && prev !== 'ready') OS.toast(`NebulaOS ${this.state.version} is ready — it starts next time you open NebulaOS`, '⬆️', 7000);
+      if (this.state && this.state.status === 'ready' && prev !== 'ready') OS.toast(`NebulaOS ${this.state.version} is ready — click “Refresh to update” in the taskbar`, '⬆️', 7000);
     });
-    // Check now if the last check was a while ago.
-    if (!this.state || Date.now() - (this.state.t || 0) > 6 * 3600e3) this.request('check');
+    // Check by itself: now, every 15 minutes while NebulaOS is open, and whenever you come back to its tab.
+    if (!this.state) this.request('check'); else this.maybeCheck();
+    setInterval(() => this.maybeCheck(), 15 * 60e3);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.maybeCheck(); });
   }
 };

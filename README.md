@@ -14,8 +14,9 @@ A desktop operating system that runs as a Chrome extension.
 Nothing to do. NebulaOS checks for new versions by itself every few hours, even
 while it's closed, and saves them inside Chrome (no downloads, no folders).
 If NebulaOS was closed, the next time you open it you're on the new version.
-If it was open, the taskbar shows "Restart to update"; it switches over the
-next time you close NebulaOS and open it again (or press Restart now).
+If it's open, it checks every 15 minutes (and whenever you open it or come
+back to its tab); the taskbar then shows "Refresh to update" - click it to
+switch to the new version.
 Your files, settings and apps are kept.
 
 Rarely, an update changes NebulaOS's core (manifest.json, background.js,
